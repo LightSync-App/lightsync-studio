@@ -1,0 +1,74 @@
+html,
+body {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+body.desktop-startup {
+  display: grid;
+  place-items: center;
+  background: var(--desk-bg);
+}
+
+.desktop-checks {
+  display: grid;
+  gap: 7px;
+  width: min(250px, calc(100vw - 48px));
+  margin: 18px auto 0;
+  padding: 0;
+  color: #b6becd;
+  font: 10px var(--mono);
+  list-style: none;
+  text-align: left;
+}
+
+.desktop-checks li {
+  display: grid;
+  grid-template-columns: 12px 1fr auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.desktop-check-mark {
+  width: 7px;
+  height: 7px;
+  border: 1px solid #687286;
+  border-radius: 50%;
+}
+
+.desktop-check-state {
+  color: #8892a4;
+  font-size: 9px;
+}
+
+.desktop-checks li[data-state="checking"] .desktop-check-mark {
+  border-color: #9c8bff;
+  background: #9c8bff;
+  box-shadow: 0 0 9px #9c8bff88;
+}
+
+.desktop-checks li[data-state="complete"] .desktop-check-mark {
+  border-color: #80dfac;
+  background: #80dfac;
+}
+
+.desktop-checks li[data-state="attention"] .desktop-check-mark {
+  border-color: #f0c873;
+  background: #f0c873;
+}
+
+.desktop-checks li[data-state="complete"] .desktop-check-state {
+  color: #8fe2b5;
+}
+
+.desktop-checks li[data-state="attention"] .desktop-check-state {
+  color: #f2d18a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desktop-check-mark {
+    box-shadow: none !important;
+  }
+}

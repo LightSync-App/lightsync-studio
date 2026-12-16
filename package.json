@@ -1,0 +1,96 @@
+{
+  "name": "lightsync",
+  "version": "1.0.0",
+  "private": true,
+  "main": "electron/main.js",
+  "author": "Sonoma Unreal",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LightSync-App/lightsync-studio.git"
+  },
+  "description": "Self-hosted synchronized audience light show",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.js",
+    "prestart": "npm run build",
+    "predev": "npm run build",
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "desktop": "npm run build && electron .",
+    "desktop:pack": "npm run build && electron-builder --dir",
+    "desktop:dist": "npm run build && electron-builder --win nsis --publish never",
+    "test": "node --test",
+    "load": "node scripts/load.js"
+  },
+  "dependencies": {
+    "@neon/auth": "^0.8.2",
+    "@neon/config": "^1.11.3",
+    "@neon/env": "^1.6.15",
+    "dotenv": "^18.0.9",
+    "electron-updater": "^6.8.11",
+    "esbuild": "^0.28.2",
+    "fastify": "^5.6.2",
+    "jose": "^6.3.0",
+    "pg": "^8.23.1",
+    "qrcode": "^1.5.4",
+    "ws": "^8.23.1"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "overrides": {
+    "semver": "^7.8.6"
+  },
+  "build": {
+    "appId": "com.sonomaunreal.lightsyncstudio",
+    "productName": "LightSync Studio",
+    "asar": true,
+    "directories": {
+      "output": "release"
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "LightSync-App",
+      "repo": "lightsync-studio",
+      "releaseType": "prerelease",
+      "channel": "dev"
+    },
+    "files": [
+      "electron/**",
+      "src/**",
+      "public/**",
+      "dist/**",
+      "node_modules/**",
+      "package.json",
+      "LICENSE",
+      "README.md"
+    ],
+    "win": {
+      "icon": "dist/lightsync-studio.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "include": "electron/installer.nsh",
+      "installerSidebar": "dist/installer-sidebar.bmp",
+      "uninstallerSidebar": "dist/installer-sidebar.bmp",
+      "installerIcon": "dist/lightsync-studio.ico",
+      "uninstallerIcon": "dist/lightsync-studio.ico",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}

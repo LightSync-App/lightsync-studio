@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#090909">
+  <meta name="color-scheme" content="dark light">
+  <title>LightSync — One room. One rhythm.</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&amp;family=Geist+Mono:wght@100..900&amp;family=Inter:wght@800&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/styles.css?v=lightsync-host-logo-1">
+</head>
+<body class="home-page" data-theme="dark">
+  <div class="home-shell">
+    <header class="home-topbar">
+      <a class="brand" href="/" aria-label="LightSync home"><span class="brand-icon" aria-hidden="true">Ls</span></a>
+      <nav class="home-nav" aria-label="Main navigation"><a href="#how-it-works">How it works</a><a href="https://github.com/sonoma-unreal/crowdsync-alpha" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a><button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch theme"><span class="theme-glyph" aria-hidden="true">◐</span><span class="theme-label">DARK</span></button></nav>
+    </header>
+    <main class="home-main">
+      <section class="home-hero" aria-labelledby="home-title">
+        <div class="home-hero-copy">
+          <div class="home-kicker"><span class="kicker-mark"></span> SHARED LIGHT, IN REAL TIME</div>
+          <h1 id="home-title">One room.<br><span>One rhythm.</span></h1>
+          <p class="home-lede">Turn the phones in the room into one synchronized light show. Set the look, share a code, and bring everyone in.</p>
+          <div class="home-actions">
+            <a class="home-primary-action" href="/login"><span class="action-icon" aria-hidden="true">↗</span><span><strong>Host a show</strong><small>Sign in to set the scene and bring everyone in</small></span><span class="action-arrow" aria-hidden="true">→</span></a>
+            <a class="home-secondary-action" href="#join-show">Join with a code <span aria-hidden="true">↓</span></a>
+          </div>
+          <p class="home-privacy"><span aria-hidden="true">◇</span> No app download · No camera · Screen or torch</p>
+        </div>
+
+        <div class="home-stage" role="img" aria-label="A synchronized crowd of phone lights, ready to sync">
+          <div class="stage-topline"><span>ROOM / 001</span><span><i aria-hidden="true"></i> READY TO SYNC</span></div>
+          <div class="stage-grid" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <span class="stage-index" aria-hidden="true">SYNC</span>
+          <div class="stage-caption"><span>EVERY PHONE, ONE MOMENT</span><strong>SCREEN + TORCH OUTPUT</strong></div>
+        </div>
+
+        <div class="home-hero-side" aria-label="Explore LightSync">
+          <button class="hero-point" type="button" data-effect="sparkle">
+            <span class="hero-point-title">For every phone</span>
+            <span class="hero-point-detail">One shared cue reaches each guest in sync.</span>
+          </button>
+          <button class="hero-point" type="button" data-effect="ripple">
+            <span class="hero-point-title">Made for the moment</span>
+            <span class="hero-point-detail">Shape the room with screen color and safe light effects.</span>
+          </button>
+          <button class="hero-point" type="button" data-effect="sweep">
+            <span class="hero-point-title">Easy to join</span>
+            <span class="hero-point-detail">Guests enter a six-digit code, sync, and join the show.</span>
+          </button>
+          <a class="hero-point" href="https://github.com/sonoma-unreal/crowdsync-alpha" target="_blank" rel="noopener noreferrer" data-effect="comet">
+            <span class="hero-point-title">Open source on GitHub <span class="hero-point-arrow" aria-hidden="true">↗</span></span>
+            <span class="hero-point-detail">Explore the project, follow its progress, or contribute.</span>
+          </a>
+        </div>
+      </section>
+
+      <section id="join-show" class="home-join-row" aria-labelledby="join-title">
+        <div class="join-copy"><span class="join-index">01 / AUDIENCE</span><div><h2 id="join-title">Already have a code?</h2><p>Enter the six digits from your controller. You’ll sync before joining the live show.</p></div></div>
+        <form id="join-form" class="join-form"><label class="visually-hidden" for="join-code">Six-digit show code</label><input id="join-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" required aria-describedby="home-error"><button class="home-join-action" type="submit">Join room <span aria-hidden="true">→</span></button><span id="home-error" class="home-error" role="status" aria-live="polite"></span></form>
+      </section>
+
+      <section id="how-it-works" class="home-features" aria-label="How it works">
+        <article><span>01</span><h3>Make the room</h3><p>Pick effects and colors, then share your six-digit code.</p></article>
+        <article><span>02</span><h3>Find the beat</h3><p>Guests line up with the controller in a simple sync check.</p></article>
+        <article><span>03</span><h3>Light it together</h3><p>Every phone follows the same show clock and light cues.</p></article>
+      </section>
+    </main>
+
+    <footer class="home-footer"><span>LIGHTSYNC / LIVE LIGHT SYSTEM</span><nav class="legal-links" aria-label="Legal"><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav><span>ACCESSIBILITY PROTECTION ON BY DEFAULT</span></footer>
+  </div>
+
+  <script type="module" src="/assets/home.js?v=lightsync-brand-refresh-1"></script>
+</body>
+</html>

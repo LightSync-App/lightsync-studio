@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
+  publish-desktop-development:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/rtxdevfnfr-lightsync-studio'
+    needs: test
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Publish the development installer
+        run: >-
+          npx electron-builder --win nsis --x64 --publish always
+          --config.extraMetadata.version=1.0.${{ github.run_number }}-dev.${{ github.run_attempt }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,142 @@
+body {
+  padding-top: 38px !important;
+}
+
+#lightsync-desktop-chrome {
+  position: fixed;
+  z-index: 2147483647;
+  inset: 0 0 auto;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 13px;
+  color: #e8ecf4;
+  background: #0c0f17;
+  border-bottom: 1px solid #242a37;
+  font: 600 11px/1 "Segoe UI", system-ui, sans-serif;
+  -webkit-app-region: drag;
+  user-select: none;
+}
+
+#lightsync-desktop-chrome .lightsync-window-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  -webkit-app-region: no-drag;
+}
+
+#lightsync-desktop-chrome button {
+  display: grid;
+  width: 13px;
+  height: 13px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  color: #191b23;
+  cursor: pointer;
+}
+
+#lightsync-desktop-chrome button svg {
+  width: 8px;
+  height: 8px;
+  opacity: 0;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#lightsync-desktop-chrome button:hover svg,
+#lightsync-desktop-chrome button:focus-visible svg {
+  opacity: 1;
+}
+
+#lightsync-desktop-chrome button:focus-visible {
+  outline: 2px solid #f1f3f8;
+  outline-offset: 3px;
+}
+
+#lightsync-desktop-chrome [data-action="close"] {
+  background: #ff6058;
+}
+
+#lightsync-desktop-chrome [data-action="minimize"] {
+  background: #febc2e;
+}
+
+#lightsync-desktop-chrome [data-action="toggle-maximize"] {
+  background: #28c840;
+}
+
+#lightsync-desktop-chrome .lightsync-window-title {
+  margin-left: 5px;
+  letter-spacing: .15px;
+}
+
+#lightsync-desktop-chrome .lightsync-drag-space {
+  flex: 1;
+  height: 100%;
+}
+
+#lightsync-desktop-checks {
+  display: grid;
+  gap: 7px;
+  width: min(250px, calc(100vw - 48px));
+  margin: 18px auto 0;
+  padding: 0;
+  color: #c3ccdc;
+  font: 10px/1.3 Consolas, "Cascadia Code", monospace;
+  list-style: none;
+  text-align: left;
+}
+
+#lightsync-desktop-checks li {
+  display: grid;
+  grid-template-columns: 12px 1fr auto;
+  align-items: center;
+  gap: 8px;
+}
+
+#lightsync-desktop-checks .lightsync-check-mark {
+  width: 7px;
+  height: 7px;
+  border: 1px solid #687286;
+  border-radius: 50%;
+}
+
+#lightsync-desktop-checks .lightsync-check-state {
+  color: #9ba6b8;
+  font-size: 9px;
+}
+
+#lightsync-desktop-checks [data-state="checking"] .lightsync-check-mark {
+  border-color: #bda9ff;
+  background: #bda9ff;
+  box-shadow: 0 0 9px #bda9ff88;
+}
+
+#lightsync-desktop-checks [data-state="complete"] .lightsync-check-mark {
+  border-color: #80dfac;
+  background: #80dfac;
+}
+
+#lightsync-desktop-checks [data-state="attention"] .lightsync-check-mark {
+  border-color: #f0c873;
+  background: #f0c873;
+}
+
+#lightsync-desktop-checks [data-state="complete"] .lightsync-check-state {
+  color: #8fe2b5;
+}
+
+#lightsync-desktop-checks [data-state="attention"] .lightsync-check-state {
+  color: #f2d18a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #lightsync-desktop-checks .lightsync-check-mark {
+    box-shadow: none !important;
+  }
+}

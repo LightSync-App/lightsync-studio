@@ -1,0 +1,11 @@
+node_modules/
+dist/
+release/
+release-studio-dist/
+.env*
+!.env.example
+data/
+*.log
+.reference-crowd-light-show/
+.codex-remote-attachments/
+.neon
