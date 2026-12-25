@@ -9,3 +9,5 @@ data/
 .reference-crowd-light-show/
 .codex-remote-attachments/
 .neon
+native/build/
+native/packaging/*.exe

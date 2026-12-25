@@ -24,6 +24,7 @@ import { assertProductionConfig, issueToken, verifyToken } from './auth.js';
 import { createAccountStore } from './account-store.js';
 import { createManagedTokenVerifier } from './neon-auth.js';
 import { normalizeShowPlan, normalizeTorchSettings, TORCH_EFFECTS } from './safety.js';
+import { connectStudioIpc } from './studio-ipc.js';
 
 function isPrivateIPv4(address) {
   const octets = address.split('.').map(Number);
@@ -39,11 +40,12 @@ const desktopLocalMode = (Boolean(process.versions.electron) || process.env.NODE
   && process.env.LIGHTSYNC_DESKTOP_BOOTSTRAP_KEY.length >= 32
   && typeof process.env.LIGHTSYNC_DESKTOP_STORE_PATH === 'string'
   && path.isAbsolute(process.env.LIGHTSYNC_DESKTOP_STORE_PATH);
-if (!desktopLocalMode) assertProductionConfig();
+const studioMode = process.env.LIGHTSYNC_MODE === 'studio';
+if (!desktopLocalMode && !studioMode) assertProductionConfig();
 const desktopBootstrapKey = desktopLocalMode ? Buffer.from(process.env.LIGHTSYNC_DESKTOP_BOOTSTRAP_KEY) : null;
-const desktopShareHost = desktopLocalMode && isPrivateIPv4(process.env.LIGHTSYNC_DESKTOP_SHARE_HOST || '')
+const desktopShareHost = (desktopLocalMode || studioMode) && isPrivateIPv4(process.env.LIGHTSYNC_DESKTOP_SHARE_HOST || '')
   ? process.env.LIGHTSYNC_DESKTOP_SHARE_HOST : null;
-const desktopShareAvailableHost = desktopLocalMode && isPrivateIPv4(process.env.LIGHTSYNC_DESKTOP_SHARE_AVAILABLE_HOST || '')
+const desktopShareAvailableHost = (desktopLocalMode || studioMode) && isPrivateIPv4(process.env.LIGHTSYNC_DESKTOP_SHARE_AVAILABLE_HOST || '')
   ? process.env.LIGHTSYNC_DESKTOP_SHARE_AVAILABLE_HOST : null;
 let desktopAudienceOrigin = null;
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -54,7 +56,7 @@ if (configuredBase && (!['http:', 'https:'].includes(configuredBase.protocol) ||
 }
 const neonAuthBaseUrl = String(process.env.NEON_AUTH_BASE_URL || '').trim().replace(/\/+$/, '');
 const neonAuthJwksUrl = String(process.env.NEON_AUTH_JWKS_URL || (neonAuthBaseUrl ? `${neonAuthBaseUrl}/.well-known/jwks.json` : '')).trim();
-const verifyManagedToken = createManagedTokenVerifier(neonAuthBaseUrl, neonAuthJwksUrl);
+const verifyManagedToken = studioMode ? null : createManagedTokenVerifier(neonAuthBaseUrl, neonAuthJwksUrl);
 const managedAuthEnabled = Boolean(verifyManagedToken);
 const trustProxyCidrs = String(process.env.TRUST_PROXY_CIDRS || '').split(',').map((value) => value.trim()).filter(Boolean);
 const app = Fastify({
@@ -65,6 +67,43 @@ const app = Fastify({
   logger: { level: process.env.LOG_LEVEL || 'info' },
   bodyLimit: 16 * 1024,
 });
+async function readStudioBootstrap() {
+  if (!process.stdin || process.stdin.readableEnded) return null;
+  return new Promise((resolve) => {
+    let data = '';
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      process.stdin.pause();
+      try {
+        const parsed = JSON.parse(data);
+        resolve(parsed && parsed.protocol === 1 && typeof parsed.nonce === 'string' ? parsed : null);
+      } catch {
+        resolve(null);
+      }
+    };
+    const timer = setTimeout(finish, 5000);
+    process.stdin.setEncoding('utf8');
+    process.stdin.once('data', (chunk) => { data += chunk; finish(); });
+    process.stdin.once('end', finish);
+  });
+}
+if (studioMode) {
+  app.addHook('onRequest', async (req, reply) => {
+    const url = req.raw.url.split('?')[0];
+    const allowed = url === '/health'
+      || url === '/favicon.svg'
+      || url === '/privacy'
+      || url === '/terms'
+      || /^\/join\/\d{6}$/.test(url)
+      || /^\/api\/rooms\/\d{6}$/.test(url)
+      || /^\/assets\/[^/]+$/.test(url)
+      || url === '/ws';
+    if (!allowed) return reply.code(404).send({ error: 'Not found' });
+  });
+}
 const accountStore = createAccountStore({
   databaseUrl: desktopLocalMode ? '' : process.env.DATABASE_URL,
   filePath: desktopLocalMode ? process.env.LIGHTSYNC_DESKTOP_STORE_PATH : null,
@@ -75,6 +114,7 @@ app.addHook('onClose', async () => accountStore.close());
 const managedAccountCache = new Map();
 const managedAccountCacheTtlMs = 60_000;
 const wss = new WebSocketServer({ noServer: true, maxPayload: 8192, perMessageDeflate: false });
+let studioControllerHeartbeat = 0;
 const rooms = new Map();
 const pendingRoomCodes = new Set();
 const roomLifetimeMs = process.env.NODE_ENV === 'test' && Number.isSafeInteger(Number(process.env.LIGHTSYNC_TEST_ROOM_TTL_MS))
@@ -252,8 +292,10 @@ function savedRoomConfig(room) {
     showPlan: room.showPlan,
   };
 }
-function roomFromSavedConfig(id, name, ownerSub, savedShowId, config = {}) {
-  const enhancedProtection = config.enhancedProtection !== false;
+function roomFromSavedConfig(id, name, ownerSub, savedShowId, config = {}, enhancedProtectionDefault = false) {
+  const enhancedProtection = typeof config.enhancedProtection === 'boolean'
+    ? config.enhancedProtection
+    : enhancedProtectionDefault;
   const requestedEffect = typeof config.effect === 'string' && Object.hasOwn(TORCH_EFFECTS, config.effect) ? config.effect : 'solid';
   const requestedRate = typeof config.rate === 'number' && Number.isFinite(config.rate) ? config.rate : 1.2;
   const look = normalizeTorchSettings(requestedEffect, requestedRate, enhancedProtection);
@@ -640,7 +682,7 @@ app.post('/api/account/shows/:id/continue', async (req, reply) => {
     if (activeAtCode && (activeAtCode.savedShowId !== saved.id || activeAtCode.ownerSub !== account.sub)) {
       return reply.code(409).send({ error: 'This saved room code is currently in use. Contact the LightSync owner for help.' });
     }
-    room = activeAtCode || roomFromSavedConfig(roomCode, saved.name, account.sub, saved.id, saved.config);
+    room = activeAtCode || roomFromSavedConfig(roomCode, saved.name, account.sub, saved.id, saved.config, studioMode || desktopLocalMode);
     if (!activeAtCode) {
       if (rooms.size >= maxRooms) return reply.code(503).send({ error: 'Room capacity reached' });
       rooms.set(roomCode, room);
@@ -679,7 +721,9 @@ app.get('/join/:id', async (req, reply) => {
   return reply.type('text/html; charset=utf-8').send(await fs.readFile(path.join(publicDir, 'audience.html')));
 });
 app.get('/assets/:file', async (req, reply) => {
-  const allowed = new Set(['home.js', 'login.js', 'auth-session.js', 'operator.js', 'operator-diagnostics.js', 'operator-connection.js', 'reconnect-policy.js', 'audience.js', 'audience-immersive.js', 'audience-theme.css', 'controller-workspace.js', 'show-planner.js', 'music-playlist.js', 'keyframe-editor.js', 'custom-color-picker.js', 'effects-studio.js', 'lucide.js', 'safety.js', 'torch-actuator.js', 'audience-state-gate.js', 'clock-sync.js', 'live-audio-analysis.js', 'live-audio-capture.js', 'live-audio-worklet.js', 'styles.css', 'offset-wheel.html', 'offset-wheel.css', 'offset-wheel.js', 'preview-qr.svg', 'host-intro-bootstrap.js']);
+  const allowed = studioMode
+    ? new Set(['reconnect-policy.js', 'audience.js', 'audience-immersive.js', 'audience-theme.css', 'lucide.js', 'safety.js', 'torch-actuator.js', 'audience-state-gate.js', 'clock-sync.js', 'styles.css', 'offset-wheel.html', 'offset-wheel.css', 'offset-wheel.js', 'preview-qr.svg'])
+    : new Set(['home.js', 'login.js', 'auth-session.js', 'operator.js', 'operator-diagnostics.js', 'operator-connection.js', 'reconnect-policy.js', 'audience.js', 'audience-immersive.js', 'audience-theme.css', 'controller-workspace.js', 'show-planner.js', 'music-playlist.js', 'keyframe-editor.js', 'custom-color-picker.js', 'effects-studio.js', 'lucide.js', 'safety.js', 'torch-actuator.js', 'audience-state-gate.js', 'clock-sync.js', 'live-audio-analysis.js', 'live-audio-capture.js', 'live-audio-worklet.js', 'styles.css', 'offset-wheel.html', 'offset-wheel.css', 'offset-wheel.js', 'preview-qr.svg', 'host-intro-bootstrap.js']);
   if (!allowed.has(req.params.file)) return reply.code(404).send({ error: 'Not found' });
   const isVersionedAsset = typeof req.query.v === 'string' && /^[A-Za-z0-9._-]{1,80}$/.test(req.query.v);
   reply.header('Cache-Control', isVersionedAsset ? 'public, max-age=31536000, immutable' : 'no-store');
@@ -704,7 +748,7 @@ app.post('/api/rooms', async (req, reply) => {
       id = createRoomId(reservedCodes);
       reservedCodes.add(id);
       pendingRoomCodes.add(id);
-      room = roomFromSavedConfig(id, name, account.sub, null);
+      room = roomFromSavedConfig(id, name, account.sub, null, {}, studioMode || desktopLocalMode);
       try {
         savedShowId = await accountStore.createShow(account.sub, name, savedRoomConfig(room), id);
       } finally {
@@ -868,6 +912,7 @@ wss.on('connection', (ws) => {
       const room = rooms.get(String(message.room || ''));
       if (!room) return ws.close(1008, 'Unknown room');
       if (message.role === 'operator') {
+        if (studioMode) return ws.close(1008, 'Operator control unavailable in Studio mode');
         const claims = verifyToken(message.token);
         if (!claims || claims.role !== 'operator' || claims.room !== room.id || claims.instance !== room.instance) return ws.close(1008, 'Unauthorized');
         ws.role = 'operator'; ws.room = room; ws.claims = claims; room.lastOperatorHeartbeat = Date.now(); room.operators.add(ws);
@@ -971,9 +1016,9 @@ wss.on('connection', (ws) => {
   });
 });
 
-const port = Number(process.env.PORT || (desktopLocalMode ? 0 : 3000));
-if (!Number.isInteger(port) || port < (desktopLocalMode ? 0 : 1) || port > 65535) throw new Error('PORT must be a whole number between 1 and 65535');
-const host = desktopLocalMode ? desktopShareHost || '127.0.0.1' : process.env.HOST || '127.0.0.1';
+const port = Number(process.env.PORT || (desktopLocalMode || studioMode ? 0 : 3000));
+if (!Number.isInteger(port) || port < (desktopLocalMode || studioMode ? 0 : 1) || port > 65535) throw new Error('PORT must be a whole number between 1 and 65535');
+const host = desktopLocalMode || studioMode ? desktopShareHost || '127.0.0.1' : process.env.HOST || '127.0.0.1';
 const heartbeatTimer = setInterval(() => {
   const now = Date.now();
   for (const ws of wss.clients) {
@@ -982,7 +1027,8 @@ const heartbeatTimer = setInterval(() => {
     if (ws.role === 'operator' && ws.claims?.exp <= now) ws.close(1008, 'Operator session expired');
   }
   for (const room of rooms.values()) {
-    if (room.status === 'running' && now - (room.lastOperatorHeartbeat || 0) > showLeaseMs) {
+    const controllerHeartbeat = studioMode ? studioControllerHeartbeat : (room.lastOperatorHeartbeat || 0);
+    if (room.status === 'running' && now - controllerHeartbeat > showLeaseMs) {
       room.status = 'paused'; room.pausedAt = Math.max(0, serverNow() - room.startedAt); room.startedAt = 0; room.torchEnabled = false; room.epoch++;
       publish(room, 'stop');
       continue;
@@ -1003,10 +1049,123 @@ const roomExpiryTimer = setInterval(() => {
   } }
 }, process.env.NODE_ENV === 'test' ? 25 : 60_000);
 roomExpiryTimer.unref();
+if (studioMode) {
+  const bootstrap = await readStudioBootstrap();
+  const pipeName = String(process.env.LIGHTSYNC_NAMED_PIPE_NAME || '');
+  if (!bootstrap || bootstrap.pipe !== pipeName || !pipeName.startsWith('\\\\.\\pipe\\')) {
+    throw new Error('Studio startup bootstrap did not authenticate');
+  }
+}
 await app.listen({ port, host });
 const boundPort = app.server.address().port;
 if (desktopShareHost) desktopAudienceOrigin = `http://${desktopShareHost}:${boundPort}`;
 if (desktopLocalMode) process.env.LIGHTSYNC_SERVER_PORT = String(boundPort);
+let studioIpcClient = null;
+if (studioMode && process.env.LIGHTSYNC_NAMED_PIPE_NAME) {
+  studioIpcClient = connectStudioIpc(process.env.LIGHTSYNC_NAMED_PIPE_NAME, {
+    onReady: () => app.log.info('Studio Named Pipe connected'),
+    onError: (error) => app.log.error({ error: error.message }, 'Studio Named Pipe disconnected'),
+    onClose: () => {
+      studioControllerHeartbeat = 0;
+      for (const room of rooms.values()) {
+        if (room.status === 'running') {
+          room.status = 'paused';
+          room.pausedAt = Math.max(0, serverNow() - room.startedAt);
+          room.startedAt = 0;
+          room.torchEnabled = false;
+          room.epoch++;
+          publish(room, 'stop');
+        }
+      }
+    },
+    onFrame: ({ type, requestId, payload }) => {
+      const requestIdBig = typeof requestId === 'bigint' ? requestId : BigInt(requestId || 0);
+      if (type === 0x0002) {
+        studioIpcClient?.send({
+          type: 0x0003,
+          requestId: requestIdBig,
+          payload: { ok: true, nonce: payload?.nonce || null },
+        });
+        return;
+      }
+      if (type === 0x1004) {
+        studioControllerHeartbeat = Date.now();
+        studioIpcClient?.send({ type: 0x2002, requestId: requestIdBig, payload: { ok: true, serverNow: serverNow() } });
+        return;
+      }
+      if (type === 0x1001) {
+        const name = typeof payload?.name === 'string' ? payload.name.trim().slice(0, 48) : '';
+        if (!name || rooms.size >= maxRooms) {
+          studioIpcClient?.send({ type: 0x2003, requestId: requestIdBig, payload: { error: !name ? 'Enter a show name' : 'Room capacity reached' } });
+          return;
+        }
+        const id = createRoomId();
+        const room = roomFromSavedConfig(id, name, null, null, payload.config || {}, true);
+        rooms.set(id, room);
+        studioControllerHeartbeat = Date.now();
+        const audienceOrigin = desktopShareHost ? `http://${desktopShareHost}:${boundPort}` : `http://127.0.0.1:${boundPort}`;
+        void QRCode.toDataURL(`${audienceOrigin}/join/${id}`, { width: 280, margin: 2 })
+          .then((qr) => studioIpcClient?.send({
+            type: 0x2001,
+            requestId: requestIdBig,
+            payload: { ok: true, room: roomState(room, null, null, true), url: `${audienceOrigin}/join/${id}`, qr },
+          }))
+          .catch((error) => studioIpcClient?.send({ type: 0x2003, requestId: requestIdBig, payload: { error: error.message } }));
+        return;
+      }
+      if (type === 0x1002) {
+        const id = typeof payload?.roomId === 'string' ? payload.roomId : '';
+        const room = rooms.get(id);
+        if (room) {
+          room.status = 'idle';
+          room.torchEnabled = false;
+          room.epoch++;
+          publish(room, 'ended');
+          for (const ws of [...room.audience, ...room.waiting]) ws.close(1000, 'Show closed');
+          rooms.delete(id);
+        }
+        studioIpcClient?.send({ type: 0x2002, requestId: requestIdBig, payload: { ok: true } });
+        return;
+      }
+      if (type === 0x1003) {
+        const id = typeof payload?.roomId === 'string' ? payload.roomId : '';
+        const room = rooms.get(id);
+        if (!room) {
+          studioIpcClient?.send({ type: 0x2003, requestId: requestIdBig, payload: { error: 'Room unavailable' } });
+          return;
+        }
+        const command = payload?.command;
+        if (!validateCommand({ type: 'command', ...command })) {
+          studioIpcClient?.send({ type: 0x2003, requestId: requestIdBig, payload: { error: 'Invalid command structure' } });
+          return;
+        }
+        const result = applyCommand(room, command);
+        if (result.error) {
+          studioIpcClient?.send({ type: 0x2003, requestId: requestIdBig, payload: { error: result.error } });
+          return;
+        }
+        publish(room, ['stop', 'show-plan', 'protection', 'sections-reset'].includes(command.command) ? command.command : 'state');
+        studioIpcClient?.send({
+          type: 0x2002,
+          requestId: requestIdBig,
+          payload: { ok: true, room: roomState(room, null, null, true) },
+        });
+        return;
+      }
+      if (type === 0x1006) {
+        const id = typeof payload?.roomId === 'string' ? payload.roomId : '';
+        const room = rooms.get(id);
+        studioIpcClient?.send({
+          type: 0x2001,
+          requestId: requestIdBig,
+          payload: room ? { ok: true, room: roomState(room, null, null, true) } : { ok: false, error: 'Room unavailable' },
+        });
+        return;
+      }
+      studioIpcClient?.send({ type: 0x2003, requestId: requestIdBig, payload: { error: 'Unsupported Studio IPC message' } });
+    },
+  });
+}
 let shutdownPromise = null;
 function gracefulShutdown(signal) {
   if (shutdownPromise) return shutdownPromise;
@@ -1021,6 +1180,7 @@ function gracefulShutdown(signal) {
       publish(room, 'ended');
     }
     for (const ws of wss.clients) ws.close(1001, 'Server shutting down');
+    studioIpcClient?.close();
     const forceCloseTimer = setTimeout(() => { for (const ws of wss.clients) ws.terminate(); }, 1_000);
     forceCloseTimer.unref();
     await Promise.allSettled([...rooms.values()].map((room) => room.saveQueue).filter(Boolean));

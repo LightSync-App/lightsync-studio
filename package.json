@@ -22,6 +22,10 @@
     "desktop": "npm run build && electron .",
     "desktop:pack": "npm run build && electron-builder --dir",
     "desktop:dist": "npm run build && electron-builder --win nsis --publish never",
+    "native:build": "cmake --preset windows-x64 && cmake --build native/build --config Release",
+    "native:test": "cmake --build native/build --config Release && ctest --test-dir native/build -C Release",
+    "native:package": "powershell.exe -ExecutionPolicy Bypass -File scripts/package-native.ps1 -Target portable",
+    "native:goldens": "node scripts/generate-effect-goldens.mjs",
     "test": "node --test",
     "load": "node scripts/load.js"
   },
