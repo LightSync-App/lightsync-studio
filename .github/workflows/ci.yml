@@ -19,6 +19,24 @@ jobs:
       - run: npm ci
       - run: npm test
 
+  native-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26.15.1
+          cache: npm
+      - uses: microsoft/setup-msbuild@v2
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+      - run: npm ci
+      - run: npm test
+      - run: cmake -S native -B native/build -G "Visual Studio 17 2022" -A x64
+      - run: cmake --build native/build --config Release
+      - run: ctest --test-dir native/build -C Release --output-on-failure
+
   publish-desktop-development:
     if: github.event_name == 'push' && github.ref == 'refs/heads/rtxdevfnfr-lightsync-studio'
     needs: test

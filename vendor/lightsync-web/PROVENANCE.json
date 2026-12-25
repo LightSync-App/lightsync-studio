@@ -1,0 +1,13 @@
+{
+  "repository": "https://github.com/LightSync-App/lightsync-web",
+  "commit": "94685ea06acf0986ea56f4975e99bba200284be0",
+  "auditedAt": "2026-12-25",
+  "allowlist": [
+    "src/",
+    "public/",
+    "test/",
+    "docs/",
+    "package.json",
+    "package-lock.json"
+  ]
+}
