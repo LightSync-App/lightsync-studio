@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-25T16:26:51.136Z",
+  "title": "Design System: LightSync Studio",
+  "extensions": {
+    "colorMeta": {
+      "cue-amber": {
+        "role": "primary",
+        "displayName": "Cue Amber",
+        "canonical": "rgba(242,176,79,1)",
+        "tonalRamp": ["#130900", "#301d00", "#513400", "#744c00", "#996500", "#c08009", "#f1af4e", "#ffebd2"]
+      },
+      "amber-wash": {
+        "role": "primary",
+        "displayName": "Amber Wash",
+        "canonical": "rgba(47,40,29,1)",
+        "tonalRamp": ["#100a03", "#272016", "#41392e", "#5c5448", "#797064", "#968e81", "#c5bcaf", "#f7eddf"]
+      },
+      "signal-cyan": {
+        "role": "secondary",
+        "displayName": "Signal Cyan",
+        "canonical": "rgba(96,198,213,1)",
+        "tonalRamp": ["#000e11", "#00272c", "#00434b", "#00616c", "#00808e", "#349fae", "#6acfde", "#cbf8ff"]
+      },
+      "stop-red": {
+        "role": "tertiary",
+        "displayName": "Stop Red",
+        "canonical": "rgba(215,93,93,1)",
+        "tonalRamp": ["#1f0002", "#460008", "#730014", "#99212a", "#bb4346", "#dd6362", "#ffa09c", "#ffe8e7"]
+      },
+      "focus-amber": {
+        "role": "primary",
+        "displayName": "Focus Amber",
+        "canonical": "rgba(253,212,141,1)",
+        "tonalRamp": ["#120900", "#2e1e00", "#4e3600", "#704f00", "#906a20", "#af8842", "#dfb771", "#ffeccc"]
+      },
+      "canvas-graphite": {
+        "role": "neutral",
+        "displayName": "Canvas Graphite",
+        "canonical": "rgba(12,14,18,1)",
+        "tonalRamp": ["#090b0f", "#1f2226", "#383b3f", "#53555a", "#6f7277", "#8c8f95", "#bbbec4", "#ebeef5"]
+      },
+      "rail-graphite": {
+        "role": "neutral",
+        "displayName": "Rail Graphite",
+        "canonical": "rgba(15,17,21,1)",
+        "tonalRamp": ["#090b0f", "#1f2226", "#383b3f", "#53555a", "#6f7277", "#8c8f95", "#bbbec4", "#ebeef5"]
+      },
+      "surface-graphite": {
+        "role": "neutral",
+        "displayName": "Surface Graphite",
+        "canonical": "rgba(22,25,30,1)",
+        "tonalRamp": ["#090b10", "#1f2227", "#373b40", "#52555b", "#6e7278", "#8b8f96", "#babec5", "#eaeff6"]
+      },
+      "raised-graphite": {
+        "role": "neutral",
+        "displayName": "Raised Graphite",
+        "canonical": "rgba(30,34,40,1)",
+        "tonalRamp": ["#080b11", "#1e2228", "#363b41", "#51565d", "#6d7279", "#8a9097", "#b9bec6", "#e9eff7"]
+      },
+      "instrument-border": {
+        "role": "neutral",
+        "displayName": "Instrument Border",
+        "canonical": "rgba(45,50,58,1)",
+        "tonalRamp": ["#070b12", "#1d2229", "#363b43", "#50565e", "#6c727b", "#8a9099", "#b8bec8", "#e8effa"]
+      },
+      "primary-text": {
+        "role": "neutral",
+        "displayName": "Primary Text",
+        "canonical": "rgba(243,245,248,1)",
+        "tonalRamp": ["#0a0b0d", "#202224", "#393b3d", "#545558", "#707274", "#8d8f92", "#bcbec1", "#edeff1"]
+      },
+      "secondary-text": {
+        "role": "neutral",
+        "displayName": "Secondary Text",
+        "canonical": "rgba(175,185,197,1)",
+        "tonalRamp": ["#060c14", "#1b222b", "#333b45", "#4d5661", "#69737e", "#87909c", "#b5bfcb", "#e5f0fc"]
+      },
+      "quiet-text": {
+        "role": "neutral",
+        "displayName": "Quiet Text",
+        "canonical": "rgba(122,133,149,1)",
+        "tonalRamp": ["#050b17", "#19222f", "#323b49", "#4c5665", "#687282", "#8590a0", "#b3bfd0", "#e5efff"]
+      }
+    },
+    "typographyMeta": {
+      "title": { "displayName": "Page title", "purpose": "Workspace identity and primary heading." },
+      "navigation": { "displayName": "Navigation", "purpose": "Sidebar destinations and action labels." },
+      "body": { "displayName": "Supporting copy", "purpose": "Operational context and status detail." },
+      "label": { "displayName": "Instrument label", "purpose": "Compact section and system labels." }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "navigation-marker",
+        "value": "180ms ease-out",
+        "purpose": "Moves the active navigation wash between destinations when Windows client-area animation is enabled."
+      }
+    ],
+    "breakpoints": [
+      { "name": "compact-rail", "value": "980 DIPs" },
+      { "name": "minimum-window-width", "value": "860 DIPs" },
+      { "name": "minimum-window-height", "value": "620 DIPs" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Action",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "A single amber-filled next step, with dark text.",
+      "html": "<button class=\"primary\">Open Shows</button>",
+      "css": ".primary{height:46px;padding:0 16px;border:0;border-radius:8px;background:#f2b04f;color:#0c0e12;font:600 15px 'Segoe UI Variable',sans-serif;text-align:left}"
+    },
+    {
+      "name": "Secondary Action",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "A quieter workspace action on a raised surface.",
+      "html": "<button class=\"secondary\">Explore Effects</button>",
+      "css": ".secondary{height:46px;padding:0 16px;border:1px solid #2d323a;border-radius:8px;background:#1e2228;color:#f3f5f8;font:600 15px 'Segoe UI Variable',sans-serif;text-align:left}"
+    },
+    {
+      "name": "Navigation Item",
+      "kind": "nav",
+      "refersTo": "navigation-active",
+      "description": "A labeled native destination with a distinct selected and keyboard-focus state.",
+      "html": "<nav><button class=\"active\"><span aria-hidden=\"true\">⌂</span><span>Home</span></button></nav>",
+      "css": "nav{width:252px;padding:16px;background:#0f1115}.active{position:relative;width:100%;height:44px;padding:0 12px;border:0;border-radius:8px;background:#2f281d;color:#f3f5f8;font:600 15px 'Segoe UI Variable',sans-serif;text-align:left}.active:focus-visible{outline:1px solid #fdd48d;outline-offset:1px}"
+    },
+    {
+      "name": "Workspace Panel",
+      "kind": "card",
+      "refersTo": "workspace-panel",
+      "description": "A flat, bordered work surface for a workspace's real content or state.",
+      "html": "<section class=\"panel\"><h2>Local engine</h2><p>Process state is not running.</p></section>",
+      "css": ".panel{padding:20px;border:1px solid #2d323a;border-radius:12px;background:#16191e;color:#f3f5f8;font:400 14px 'Segoe UI',sans-serif}.panel h2{margin:0 0 12px;font:600 15px 'Segoe UI Variable',sans-serif}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Cue-Call Console",
+    "overview": "A native stage-operator surface with a grouped destination rail, broad work area, and a restrained signal palette. The interface reports only state the native app can observe and calls out disconnected integrations without invented rows, counts, or controls.",
+    "keyCharacteristics": [
+      "Matte graphite layers with thin instrument-like borders.",
+      "Cue amber for actions and selection; cyan only for a running engine.",
+      "Direct, accessible native controls and explicit unavailable states."
+    ],
+    "rules": [
+      { "name": "The Cue-Source Rule", "body": "Every operational label must come from a process or data source the window actually observes.", "section": "colors" },
+      { "name": "The Signal Discipline Rule", "body": "Reserve amber for actions and selection, cyan for a running engine, and red for the unrouted emergency-stop warning.", "section": "colors" },
+      { "name": "The No-Fake-Control Rule", "body": "Do not render unavailable capabilities as active controls or fabricated content.", "section": "components" }
+    ],
+    "dos": [
+      "Do use native button names and visible keyboard focus.",
+      "Do keep the compact rail operable and meaningfully labeled for assistive technology.",
+      "Do state when room, show, audio, or preference data is unavailable."
+    ],
+    "donts": [
+      "Don't display made-up show records, audience counts, connection states, or settings.",
+      "Don't style an unavailable emergency-stop route as a working STOP button.",
+      "Don't apply the desktop rail to the separate mobile audience website."
+    ]
+  }
+}

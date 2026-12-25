@@ -4,7 +4,7 @@
 
 ## Platform
 
-web
+adaptive
 
 ## Users
 
@@ -20,7 +20,7 @@ The host can run the show locally while audience phones join over the local netw
 
 ## Operating Context
 
-The Windows desktop package wraps the existing web interface and a local Fastify server in Electron. Local shows run on the user's computer, with phone sharing as an explicit opt-in.
+LightSync Studio is a native Windows stage-console interface built with Win32, Direct2D, DirectWrite, and DirectComposition. It supervises a separately packaged Node.js Fastify/WebSocket engine. The audience-facing experience remains a website for ordinary mobile browsers; the desktop controller is not a browser wrapper.
 
 ## Capabilities and Constraints
 
@@ -31,8 +31,8 @@ The Windows desktop package wraps the existing web interface and a local Fastify
 
 ## Brand Commitments
 
-- The user-provided navy-and-white LS image is for the desktop app and installer icons; the in-app visual identity remains unchanged.
-- The user-provided neon LS loading-screen reference and red/yellow/green traffic-light window controls guide the desktop shell.
+- The user-provided navy-and-white LS image is for desktop and installer icons, not a mandate for the in-app color palette.
+- The user-provided neon LS loading-screen reference and red/yellow/green window-control reference guide the shell; the native workspaces use the stage-console system documented in `DESIGN.md`.
 
 ## Evidence on Hand
 

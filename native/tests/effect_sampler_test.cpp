@@ -1,6 +1,15 @@
 #include "models/effect_sampler.h"
 
+#include <string>
+
 int main() {
+  if (lightsync::SupportedEffectIds().size() != 17) return 6;
+  for (const std::string_view effect : lightsync::SupportedEffectIds()) {
+    std::string normalized;
+    if (!lightsync::NormalizeEffectId(std::string(effect), normalized)) return 7;
+    if (normalized != effect) return 8;
+  }
+
   lightsync::EffectState state;
   state.running = true;
   state.torchEnabled = true;
