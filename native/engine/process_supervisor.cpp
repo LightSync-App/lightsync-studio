@@ -397,7 +397,10 @@ bool ProcessSupervisor::Start() {
 }
 
 bool ProcessSupervisor::Running() const {
-  return running_.load();
+  if (!running_.load() || process_ == nullptr) {
+    return false;
+  }
+  return WaitForSingleObject(process_, 0) == WAIT_TIMEOUT;
 }
 
 std::wstring ProcessSupervisor::PipeName() const {

@@ -2,9 +2,20 @@
 
 #include <algorithm>
 #include <cmath>
-#include <unordered_set>
 
 namespace lightsync {
+namespace {
+
+constexpr EffectIdList kSupportedEffectIds{
+    "pulse", "doubleBeat", "heartbeat", "beacon", "siren", "wave", "ripple",
+    "sparkle", "twinkle", "comet", "morse", "chase", "march", "stutter",
+    "crescendo", "solid", "rapidSparkle"};
+
+}  // namespace
+
+const EffectIdList& SupportedEffectIds() {
+  return kSupportedEffectIds;
+}
 
 double Mod(double value, double divisor) {
   if (divisor <= 0.0) return 0.0;
@@ -26,12 +37,10 @@ double Hash01(uint32_t value) {
 }
 
 bool NormalizeEffectId(const std::string& effect, std::string& normalized) {
-  static const std::unordered_set<std::string> supported{
-      "pulse", "doubleBeat", "heartbeat", "beacon", "siren", "wave", "ripple",
-      "sparkle", "twinkle", "comet", "morse", "chase", "march", "stutter",
-      "crescendo", "solid", "rapidSparkle"};
-  normalized = supported.contains(effect) ? effect : "pulse";
-  return supported.contains(effect);
+  const auto found = std::find(kSupportedEffectIds.begin(), kSupportedEffectIds.end(), effect);
+  const bool supported = found != kSupportedEffectIds.end();
+  normalized = supported ? effect : "pulse";
+  return supported;
 }
 
 bool Split(double basePhase, const double windows[][2], size_t count) {

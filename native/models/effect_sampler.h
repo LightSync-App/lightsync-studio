@@ -1,9 +1,15 @@
 #pragma once
 
+#include <array>
 #include <cstdint>
 #include <string>
+#include <string_view>
 
 namespace lightsync {
+
+using EffectIdList = std::array<std::string_view, 17>;
+
+const EffectIdList& SupportedEffectIds();
 
 struct EffectState {
   bool running{false};
